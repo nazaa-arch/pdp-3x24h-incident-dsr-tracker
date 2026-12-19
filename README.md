@@ -1,5 +1,7 @@
 # pdp-3x24h-incident-dsr-tracker
 
+[![CI](https://github.com/nazaa-arch/pdp-3x24h-incident-dsr-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/nazaa-arch/pdp-3x24h-incident-dsr-tracker/actions/workflows/ci.yml) ![Update](https://img.shields.io/badge/label-update%20%7C%202026--12--19-2ea44f) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 Dasbor & CLI kepatuhan (**Python + TypeScript / Next.js**) untuk melacak tenggat **3×24 jam (72 jam)** notifikasi insiden kebocoran data dan permintaan hak subjek data (*Data Subject Request / DSR*) sesuai **UU PDP (UU No. 27/2022)** dan **PP No. 33 Tahun 2026**, dilengkapi **jejak audit berantai SHA-256 (*tamper-evident*)**.
 
 ## Tujuan
