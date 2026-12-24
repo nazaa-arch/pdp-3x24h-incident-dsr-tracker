@@ -1,12 +1,12 @@
 """Unit tests for PDP 3x24h Incident & DSR Tracker SLA, hash-chain audit, CLI, and REST API."""
 
-from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
 import tempfile
 import threading
 import unittest
 import urllib.request
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from pdp_tracker.cli import main
@@ -18,7 +18,7 @@ class TestPDPTracker(unittest.TestCase):
     def test_72h_sla_bands_and_overdue_detection(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = PDPTrackerStore(Path(tmp) / "tracker.db")
-            t0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+            t0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
             inc = store.add_incident(
                 title="Kebocoran log prompt pelanggan",
                 severity="CRITICAL",

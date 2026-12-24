@@ -1,25 +1,30 @@
-"""HTTP REST API server for the PDP 3x24h Incident & DSR Tracker dashboard."""
+"""Server entrypoint module exposing both the FastAPI app and legacy ThreadingHTTPServer."""
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from __future__ import annotations
+
 import json
-from typing import Any, Dict, Optional
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
+from .api import create_app
 from .store import PDPTrackerStore
+
+__all__ = ["create_app", "create_server"]
 
 
 def create_server(
     host: str = "127.0.0.1",
     port: int = 8082,
-    store: Optional[PDPTrackerStore] = None,
+    store: PDPTrackerStore | None = None,
 ) -> ThreadingHTTPServer:
-    """Create a ThreadingHTTPServer serving compliance summary, incidents, DSRs, and audit checks."""
+    """Create a stdlib ThreadingHTTPServer (retained for lightweight/legacy callers)."""
     tracker = store or PDPTrackerStore()
 
     class TrackerHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
-        def _send_json(self, status: int, payload: Dict[str, Any]) -> None:
+        def _send_json(self, status: int, payload: dict[str, Any]) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -30,7 +35,7 @@ def create_server(
             self.end_headers()
             self.wfile.write(raw)
 
-        def _read_json(self) -> Dict[str, Any]:
+        def _read_json(self) -> dict[str, Any]:
             length = int(self.headers.get("Content-Length", "0"))
             raw = self.rfile.read(length) if length > 0 else b"{}"
             return json.loads(raw.decode("utf-8"))
@@ -42,13 +47,13 @@ def create_server(
             if self.path == "/api/summary":
                 self._send_json(200, tracker.summary())
                 return
-            if self.path == "/api/audit/verify":
-                self._send_json(200, tracker.verify_audit_chain())
+            if self.path in {"/api/audit/verify", "/v1/audit/verify"}:
+                self._send_json(200, tracker.verify_chain())
                 return
-            if self.path == "/api/incidents":
+            if self.path in {"/api/incidents", "/v1/incidents"}:
                 self._send_json(200, {"incidents": tracker.list_incidents()})
                 return
-            if self.path == "/api/dsr":
+            if self.path in {"/api/dsr", "/v1/dsr"}:
                 self._send_json(200, {"dsr_requests": tracker.list_dsr()})
                 return
             self._send_json(404, {"error": "Not found"})
@@ -60,7 +65,7 @@ def create_server(
                 self._send_json(400, {"error": f"Invalid JSON: {exc}"})
                 return
 
-            if self.path == "/api/incidents":
+            if self.path in {"/api/incidents", "/v1/incidents"}:
                 title = str(body.get("title", "")).strip()
                 if not title:
                     self._send_json(400, {"error": "title is required"})
@@ -75,14 +80,14 @@ def create_server(
                 self._send_json(201, created)
                 return
 
-            if self.path == "/api/dsr":
+            if self.path in {"/api/dsr", "/v1/dsr"}:
                 subject_ref = str(body.get("subject_ref", "")).strip()
                 if not subject_ref:
                     self._send_json(400, {"error": "subject_ref is required"})
                     return
                 created = tracker.add_dsr(
                     subject_ref=subject_ref,
-                    request_type=str(body.get("request_type", "ERASURE")),
+                    request_type=str(body.get("request_type", "deletion")),
                     channel=str(body.get("channel", "portal")),
                     assignee=str(body.get("assignee", "PrivacyOps")),
                 )

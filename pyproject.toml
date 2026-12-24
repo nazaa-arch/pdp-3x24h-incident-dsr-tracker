@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdp-3x24h-incident-dsr-tracker"
+version = "0.2.0"
+description = "Production UU PDP (UU No. 27/2022) & PP 33/2026 compliance tracker for 3x24h data breach notifications, Pasal 5-13 DSR lifecycle, and SHA-256 tamper-evident audit logs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Muhammad Naza Firmansyah" },
+]
+keywords = [
+    "uu-pdp",
+    "pp-33-2026",
+    "indonesia",
+    "privacy",
+    "data-breach",
+    "dsr",
+    "compliance",
+    "audit-log",
+    "fastapi",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.7.0",
+    "uvicorn>=0.30.0",
+    "tzdata>=2024.1; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+uupdp = [
+    "uupdp-mcp-skill>=1.1.0",
+]
+dev = [
+    "uupdp-mcp-skill>=1.1.0",
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+pdp-tracker = "pdp_tracker.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/nazaa-arch/pdp-3x24h-incident-dsr-tracker"
+Repository = "https://github.com/nazaa-arch/pdp-3x24h-incident-dsr-tracker"
+Issues = "https://github.com/nazaa-arch/pdp-3x24h-incident-dsr-tracker/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pdp_tracker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]
