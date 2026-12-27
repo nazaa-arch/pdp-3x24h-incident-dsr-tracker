@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdp-3x24h-incident-dsr-tracker"
-version = "0.2.0"
+version = "1.0.0"
 description = "Production UU PDP (UU No. 27/2022) & PP 33/2026 compliance tracker for 3x24h data breach notifications, Pasal 5-13 DSR lifecycle, and SHA-256 tamper-evident audit logs."
 readme = "README.md"
 license = { text = "MIT" }

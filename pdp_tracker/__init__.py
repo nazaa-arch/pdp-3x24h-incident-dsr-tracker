@@ -14,7 +14,7 @@ from .models import (
 )
 from .store import PDPTrackerStore
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "CORE_CONTROL_IDS",
